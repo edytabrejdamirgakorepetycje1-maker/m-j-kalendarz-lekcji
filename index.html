@@ -273,41 +273,7 @@ function showMonthlyReport(){
  document.getElementById('reportOverlay').classList.add('open')
 }
 function printReport(){
- const body=document.getElementById('reportBody')?.innerHTML||'';const w=window.open('','_blank');if(!w)return;w.document.write('<html><head><title>Rozliczenie lekcji</title><style>body{font-family:Arial;padding:30px;color:#222}h3{margin-top:0}.quick-pay{border:0;background:#e9f8ef;color:#17834d;border-radius:9px;padding:6px 9px;font-weight:700;font-size:11px}.lesson-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #ddd}.badge{padding:5px 9px;border-radius:12px;background:#eee}.paid{background:#e8f8ef}.unpaid{background:#fff0ee}.details{color:#777;font-size:12px}</style></head><body>'+body+'<script>
-
-(async()=>{
- const TARGET='https://moje-lekcje-edyta.edytabrejdamirgakore.chatgpt.site';
- const PENDING='edyta_connected_calendar_migration_v1';
- const LINKED='edyta_connected_calendar_v1';
- const PUBLIC_KEY={"kty":"RSA","n":"lQandKgdU4F-bpdlFkU3b9qX2-Gh5RSDlpMaooPsREx-6VGfESQKT7cDEpVOpgB7L7APPd5tczwBiTIQsTQJVvYLj14NHyDLuasD4U_2PvpUtrk2eGEvwsJpcyUeERD7nK95xFN4ha95wmbW23jCaUfl480pl-esbtQToLqG6OIVZODR9PwcBzl30VFJsmi0KRypOUeajo7tgfUsZgrpyUob8OFb_uDPvUStuzYddv8T54_yq9gZYZva4jnHdMzrDdq6z8freKthq8odQfVeSEIYktn-CYhYAHUnYINRO2yEe4cRM0xb2S1riQBJB11RdGGYwJgcwQ_2_qXmuf1u7w","e":"AQAB"};
- const base64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
- async function connect(){
-  const cover=document.createElement('div');cover.setAttribute('role','status');cover.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#edf0f7;padding:30px;font:18px system-ui;text-align:center';cover.textContent='Łączę kalendarz z „Moimi uczniami”…';document.body.appendChild(cover);
-  try{
-   const pending=localStorage.getItem(PENDING);if(pending){location.replace(TARGET+'/kalendarz/polacz#'+pending);return;}
-   const original=window.__edytaCalendarBeforeStartup;
-   if(!original){localStorage.setItem(LINKED,'1');location.assign(TARGET+'/kalendarz');return;}
-   const snapshot=JSON.parse(original);
-   if(!Array.isArray(snapshot.students)||!Array.isArray(snapshot.events))throw new Error('Nie udało się odczytać danych kalendarza.');
-   const payload=JSON.stringify({migrationId:crypto.randomUUID(),snapshot});
-   const zipped=new Uint8Array(await new Response(new Blob([payload]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
-   const rsa=await crypto.subtle.importKey('jwk',PUBLIC_KEY,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
-   const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
-   const iv=crypto.getRandomValues(new Uint8Array(12));
-   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,zipped);
-   const wrapped=await crypto.subtle.encrypt('RSA-OAEP',rsa,await crypto.subtle.exportKey('raw',aes));
-   const envelope=['v1',base64(new Uint8Array(wrapped)),base64(iv),base64(new Uint8Array(encrypted))].join('.');
-   if(envelope.length>180000)throw new Error('Kopia jest zbyt duża do automatycznego przeniesienia. Dotychczasowe dane pozostają zapisane.');
-   localStorage.setItem(PENDING,envelope);location.assign(TARGET+'/kalendarz/polacz#'+envelope);
-  }catch(error){cover.replaceChildren();const panel=document.createElement('div'),p=document.createElement('p'),button=document.createElement('button');p.textContent=(error.message||'Nie udało się połączyć.')+' Dane kalendarza pozostają zachowane.';button.textContent='Wróć do kalendarza';button.onclick=()=>cover.remove();panel.append(p,button);cover.append(panel);}
- }
- if(localStorage.getItem(PENDING)){await connect();return;}
- if(localStorage.getItem(LINKED)==='1'){location.replace(TARGET+'/kalendarz');return;}
- const button=document.createElement('button');button.className='primary';button.textContent='Połącz z „Moimi uczniami”';button.style.background='#187a60';button.onclick=connect;(document.querySelector('.actions')||document.body).appendChild(button);
-})();
-
-</script>
-</body></html>');w.document.close();w.print()
+ const body=document.getElementById('reportBody')?.innerHTML||'';const w=window.open('','_blank');if(!w)return;w.document.write('<html><head><title>Rozliczenie lekcji</title><style>body{font-family:Arial;padding:30px;color:#222}h3{margin-top:0}.quick-pay{border:0;background:#e9f8ef;color:#17834d;border-radius:9px;padding:6px 9px;font-weight:700;font-size:11px}.lesson-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #ddd}.badge{padding:5px 9px;border-radius:12px;background:#eee}.paid{background:#e8f8ef}.unpaid{background:#fff0ee}.details{color:#777;font-size:12px}</style></head><body>'+body+'</body></html>');w.document.close();w.print()
 }
 function renderCalendar(){document.getElementById('weekTitle').textContent=weekLabel(current);renderWeek()}
 function renderWeek(){
@@ -754,6 +720,40 @@ if(!data.students.length){
 }
 renderCalendar();
 if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+<script>
+
+
+(async()=>{
+ const TARGET='https://moje-lekcje-edyta.edytabrejdamirgakore.chatgpt.site';
+ const PENDING='edyta_connected_calendar_migration_v1';
+ const LINKED='edyta_connected_calendar_v1';
+ const PUBLIC_KEY={"kty":"RSA","n":"lQandKgdU4F-bpdlFkU3b9qX2-Gh5RSDlpMaooPsREx-6VGfESQKT7cDEpVOpgB7L7APPd5tczwBiTIQsTQJVvYLj14NHyDLuasD4U_2PvpUtrk2eGEvwsJpcyUeERD7nK95xFN4ha95wmbW23jCaUfl480pl-esbtQToLqG6OIVZODR9PwcBzl30VFJsmi0KRypOUeajo7tgfUsZgrpyUob8OFb_uDPvUStuzYddv8T54_yq9gZYZva4jnHdMzrDdq6z8freKthq8odQfVeSEIYktn-CYhYAHUnYINRO2yEe4cRM0xb2S1riQBJB11RdGGYwJgcwQ_2_qXmuf1u7w","e":"AQAB"};
+ const base64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+ async function connect(){
+  const cover=document.createElement('div');cover.setAttribute('role','status');cover.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#edf0f7;padding:30px;font:18px system-ui;text-align:center';cover.textContent='Łączę kalendarz z „Moimi uczniami”…';document.body.appendChild(cover);
+  try{
+   const pending=localStorage.getItem(PENDING);if(pending){location.replace(TARGET+'/kalendarz/polacz#'+pending);return;}
+   const original=window.__edytaCalendarBeforeStartup;
+   if(!original){localStorage.setItem(LINKED,'1');location.assign(TARGET+'/kalendarz');return;}
+   const snapshot=JSON.parse(original);
+   if(!Array.isArray(snapshot.students)||!Array.isArray(snapshot.events))throw new Error('Nie udało się odczytać danych kalendarza.');
+   const payload=JSON.stringify({migrationId:crypto.randomUUID(),snapshot});
+   const zipped=new Uint8Array(await new Response(new Blob([payload]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+   const rsa=await crypto.subtle.importKey('jwk',PUBLIC_KEY,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+   const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,zipped);
+   const wrapped=await crypto.subtle.encrypt('RSA-OAEP',rsa,await crypto.subtle.exportKey('raw',aes));
+   const envelope=['v1',base64(new Uint8Array(wrapped)),base64(iv),base64(new Uint8Array(encrypted))].join('.');
+   if(envelope.length>180000)throw new Error('Kopia jest zbyt duża do automatycznego przeniesienia. Dotychczasowe dane pozostają zapisane.');
+   localStorage.setItem(PENDING,envelope);location.assign(TARGET+'/kalendarz/polacz#'+envelope);
+  }catch(error){cover.replaceChildren();const panel=document.createElement('div'),p=document.createElement('p'),button=document.createElement('button');p.textContent=(error.message||'Nie udało się połączyć.')+' Dane kalendarza pozostają zachowane.';button.textContent='Wróć do kalendarza';button.onclick=()=>cover.remove();panel.append(p,button);cover.append(panel);}
+ }
+ // Opening the home-screen icon always keeps the local calendar on this page.
+ const button=document.createElement('button');button.className='primary';button.textContent='Kalendarz połączony z „Moimi uczniami”';button.style.background='#187a60';button.onclick=connect;(document.querySelector('.actions')||document.body).appendChild(button);
+})();
+
 </script>
 </body>
 </html>
